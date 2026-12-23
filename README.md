@@ -46,5 +46,6 @@ Di `index.html`, cari `API_URL` di bagian atas script, lalu tempel Web app URL t
 
 ## Keamanan
 - URL Apps Script terlihat di kode halaman, tapi server hanya menjawab permintaan yang membawa login Google
-  yang masih berlaku dari email di tab Users.
+  yang masih berlaku. Sejak 23-12-2026 semua akun Google terverifikasi boleh masuk (tab Users tidak dipakai lagi),
+  jadi siapa pun yang punya link dan akun Google bisa melihat dan menambah catatan.
 - Script berjalan sebagai pemilik, jadi teknisi tidak perlu akses edit ke sheet.

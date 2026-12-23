@@ -286,7 +286,7 @@ function deleteDaily(key, row, token, email) {
 }
 
 // =====================================================================
-// JSON API (sama seperti StokPas): token login Google dicek ke Google, email harus ada di tab Users.
+// JSON API (sama seperti StokPas): token login Google dicek ke Google; semua akun Google terverifikasi boleh masuk.
 // =====================================================================
 const API_FNS = {
   getData: (a, em) => getData(),
@@ -337,18 +337,8 @@ function verifyToken_(tok) {
 }
 // Tab Users di sheet MTN: A Email (judul di baris 1). Disimpan sementara 5 menit.
 function isAllowed_(email) {
-  email = String(email || '').toLowerCase();
-  if (!email) return false;
-  if (email === String(Session.getEffectiveUser().getEmail()).toLowerCase()) return true;
-  const cache = CacheService.getScriptCache();
-  let list = cache.get('users');
-  if (list === null) {
-    const sh = ss_().getSheetByName('Users');
-    const n = sh ? sh.getLastRow() - 1 : 0;
-    list = n > 0 ? sh.getRange(2, 1, n, 1).getValues().map(r => String(r[0]).trim().toLowerCase()).filter(String).join('\n') : '';
-    cache.put('users', list, 300);
-  }
-  return list.split('\n').indexOf(email) >= 0;
+  // Semua akun Google yang terverifikasi boleh memakai web (keputusan user 23-12-2026).
+  return !!String(email || '').trim();
 }
 
 // Jalankan sekali dari editor Apps Script (pilih testSetup, klik Run, izinkan semua).
@@ -366,8 +356,7 @@ function testSetup() {
     try { const d = getDaily(k, 5); out.push('Baca ' + DAILY[k] + ': OK (' + d.total + ' baris, jenis: ' + d.lists.jenis.join('/') + ')'); }
     catch (e) { out.push('Baca ' + DAILY[k] + ': GAGAL ' + e.message); }
   });
-  const sh = ss_().getSheetByName('Users');
-  out.push('Tab Users: ' + (sh ? Math.max(sh.getLastRow() - 1, 0) + ' email' : 'TIDAK ADA (hanya pemilik yang bisa login)'));
+  out.push('Login: semua akun Google terverifikasi');
   out.push('Pemilik: ' + Session.getEffectiveUser().getEmail());
   Logger.log(out.join('\n'));
   return out.join('\n');
